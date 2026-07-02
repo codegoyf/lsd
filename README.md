@@ -47,6 +47,48 @@
     theme: custom
 ```
 
+### Switching automatically with your terminal's theme
+
+Since lsd only reads a fixed `colors.yaml` filename and has no built-in
+concept of multiple themes, switching flavors means overwriting that file
+whenever your terminal's theme changes.
+
+If you use [fish shell](https://fishshell.com) (≥ 4.0) with a terminal that
+reports its background color (e.g. Ghostty, iTerm2, kitty, WezTerm), fish
+exposes this as the `fish_terminal_color_theme` variable, which you can
+react to with an `--on-variable` handler:
+
+1. Save the flavors you want under `~/.config/lsd/`, e.g.
+   `catppuccin-latte.yaml` and `catppuccin-macchiato.yaml`, instead of a
+   single `colors.yaml`.
+2. Add a function that copies the matching flavor into `colors.yaml`
+   whenever the theme changes. This must live in `~/.config/fish/conf.d/`
+   (not `~/.config/fish/functions/`), since `--on-variable` handlers need to
+   be registered at shell startup rather than lazily autoloaded:
+
+   ```fish
+   # ~/.config/fish/conf.d/lsd_catppuccin.fish
+   status is-interactive; or exit
+
+   function __lsd_catppuccin_sync --on-variable fish_terminal_color_theme
+       switch $fish_terminal_color_theme
+           case light
+               cp ~/.config/lsd/catppuccin-latte.yaml ~/.config/lsd/colors.yaml
+           case dark
+               cp ~/.config/lsd/catppuccin-macchiato.yaml ~/.config/lsd/colors.yaml
+       end
+   end
+
+   __lsd_catppuccin_sync
+   ```
+
+> [!NOTE]
+> `fish_terminal_color_theme` reflects your *terminal's* reported theme, not
+> macOS/Windows/Linux directly, and is only populated once the first
+> interactive prompt is shown. Pair it with a terminal that syncs its own
+> theme to the system appearance (e.g. Ghostty's
+> `theme = light:X,dark:Y` config) for a fully automatic light/dark switch.
+
 ## 💝 Thanks to
 
 - [Rui](https://github.com/ruiiiijiiiiang)
